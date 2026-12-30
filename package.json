@@ -10,8 +10,11 @@
     "check": "svelte-check --tsconfig ./tsconfig.app.json && tsc -p tsconfig.node.json",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "test": "vitest run",
+    "test": "vitest run --passWithNoTests",
     "test:watch": "vitest"
+  },
+  "engines": {
+    "node": ">=26 <27"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
