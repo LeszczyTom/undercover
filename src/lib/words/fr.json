@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "language": "fr",
+  "pairs": [
+    { "civilian": "Pomme", "undercover": "Poire", "category": "Fruits" },
+    { "civilian": "Banane", "undercover": "Orange", "category": "Fruits" },
+    { "civilian": "Chien", "undercover": "Loup", "category": "Animaux" },
+    { "civilian": "Train", "undercover": "Avion", "category": "Transports" },
+    { "civilian": "Voiture", "undercover": "Camion", "category": "Transports" },
+    { "civilian": "Café", "undercover": "Thé", "category": "Boissons" },
+    { "civilian": "Lac", "undercover": "Mer", "category": "Nature" },
+    { "civilian": "Paris", "undercover": "Lyon", "category": "Villes" },
+    { "civilian": "Football", "undercover": "Rugby", "category": "Sports" },
+    { "civilian": "Maison", "undercover": "Château", "category": "Habitations" }
+  ]
+}
