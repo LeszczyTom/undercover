@@ -98,6 +98,17 @@ function startGame(state: GameState, action: StartAction): GameState {
 }
 
 /**
+ * Maximum number of Undercovers for which a setup still has at least
+ * 2 civilians: `n - 2`, or `n - 3` with Mr. White.
+ *
+ * The UI uses this to cap the Undercover input (issue #3); `validateSetup`
+ * rejects anything above it.
+ */
+export function maxUndercovers(playerCount: number, mrWhite: boolean): number {
+  return playerCount - 2 - (mrWhite ? 1 : 0)
+}
+
+/**
  * Setup validation:
  * - 3 to 20 players;
  * - at least 1 Undercover;
@@ -117,7 +128,7 @@ function validateSetup(
   }
   const civilians = playerCount - undercoverCount - (mrWhite ? 1 : 0)
   if (civilians < 2) {
-    const max = mrWhite ? playerCount - 3 : playerCount - 2
+    const max = maxUndercovers(playerCount, mrWhite)
     throw new Error(
       `at least 2 civilians are required (got ${civilians}): with ` +
         `${playerCount} players${mrWhite ? ' and Mr. White' : ''}, ` +

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { createInitialState, transition } from './machine'
+import { createInitialState, maxUndercovers, transition } from './machine'
 import type { GameState, Player, Role, WordPair } from './types'
 
 const pairs: WordPair[] = [
@@ -175,6 +175,44 @@ describe('setup validation', () => {
     expect(start(20, 18, false).phase).toBe('deal')
     // n=20 + Mr. White, u=17 → 2 civilians.
     expect(start(20, 17, true).phase).toBe('deal')
+  })
+})
+
+describe('maxUndercovers', () => {
+  const start = (
+    playerCount: number,
+    undercoverCount: number,
+    mrWhite: boolean,
+  ) =>
+    transition(createInitialState(), {
+      type: 'start',
+      playerCount,
+      undercoverCount,
+      mrWhite,
+      pairs,
+      seed: 1,
+    })
+
+  it('leaves room for exactly 2 civilians', () => {
+    expect(maxUndercovers(3, false)).toBe(1)
+    expect(maxUndercovers(5, false)).toBe(3)
+    expect(maxUndercovers(20, false)).toBe(18)
+    expect(maxUndercovers(4, true)).toBe(1)
+    expect(maxUndercovers(5, true)).toBe(2)
+    // 3 players with Mr. White cannot host any setup: no room left.
+    expect(maxUndercovers(3, true)).toBe(0)
+  })
+
+  it('bounds the startable range: max starts, max + 1 does not', () => {
+    for (const mrWhite of [false, true]) {
+      for (const n of [3, 5, 8, 12, 20]) {
+        const max = maxUndercovers(n, mrWhite)
+        if (max >= 1) {
+          expect(start(n, max, mrWhite).phase).toBe('deal')
+        }
+        expect(() => start(n, max + 1, mrWhite)).toThrow('2 civilians')
+      }
+    }
   })
 })
 

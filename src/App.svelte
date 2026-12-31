@@ -1,89 +1,94 @@
-<script>
-  import svelteLogo from './assets/svelte.svg'
-  import viteLogo from './assets/vite.svg'
-  import heroImg from './assets/hero.png'
-  import Counter from './lib/Counter.svelte'
+<script lang="ts">
+  import { createInitialState, transition } from './lib/game/machine'
+  import type { Action } from './lib/game/machine'
+  import type { GameState, WordPair } from './lib/game/types'
+  import frWords from './lib/words/fr.json'
+  import SetupScreen from './components/SetupScreen.svelte'
+  import DealScreen from './components/DealScreen.svelte'
+  import CluesScreen from './components/CluesScreen.svelte'
+  import DiscussionScreen from './components/DiscussionScreen.svelte'
+  import VoteScreen from './components/VoteScreen.svelte'
+  import TiebreakScreen from './components/TiebreakScreen.svelte'
+  import RevealScreen from './components/RevealScreen.svelte'
+  import GuessScreen from './components/GuessScreen.svelte'
+  import EndedScreen from './components/EndedScreen.svelte'
+
+  // The word list is validated at test time (see words/validate.test.ts); the
+  // pairs are structurally WordPair, so they feed the `start` action directly.
+  const words: readonly WordPair[] = frWords.pairs
+
+  let game = $state<GameState>(createInitialState())
+
+  /** Applies a machine action; every transition is pure and deterministic. */
+  function dispatch(action: Action): void {
+    game = transition(game, action)
+  }
+
+  function start(
+    playerCount: number,
+    undercoverCount: number,
+    mrWhite: boolean,
+  ): void {
+    dispatch({
+      type: 'start',
+      playerCount,
+      undercoverCount,
+      mrWhite,
+      pairs: words,
+      // Randomness lives only here: a fresh seed per game.
+      seed: Math.floor(Math.random() * 2 ** 32),
+    })
+  }
+
+  function restart(): void {
+    game = createInitialState()
+  }
 </script>
 
-<section id="center">
-  <div class="hero">
-    <img src={heroImg} class="base" width="170" height="179" alt="" />
-    <img src={svelteLogo} class="framework" alt="Svelte logo" />
-    <img src={viteLogo} class="vite" alt="Vite logo" />
-  </div>
-  <div>
-    <h1>Get started</h1>
-    <p>Edit <code>src/App.svelte</code> and save to test <code>HMR</code></p>
-  </div>
-  <Counter />
-</section>
-
-<div class="ticks"></div>
-
-<section id="next-steps">
-  <div id="docs">
-    <svg class="icon" role="presentation" aria-hidden="true">
-      <use href="/icons.svg#documentation-icon"></use>
-    </svg>
-    <h2>Documentation</h2>
-    <p>Your questions, answered</p>
-    <ul>
-      <li>
-        <a href="https://vite.dev/" target="_blank" rel="noreferrer">
-          <img class="logo" src={viteLogo} alt="" />
-          Explore Vite
-        </a>
-      </li>
-      <li>
-        <a href="https://svelte.dev/" target="_blank" rel="noreferrer">
-          <img class="button-icon" src={svelteLogo} alt="" />
-          Learn more
-        </a>
-      </li>
-    </ul>
-  </div>
-  <div id="social">
-    <svg class="icon" role="presentation" aria-hidden="true">
-      <use href="/icons.svg#social-icon"></use>
-    </svg>
-    <h2>Connect with us</h2>
-    <p>Join the Vite community</p>
-    <ul>
-      <li>
-        <a href="https://github.com/vitejs/vite" target="_blank" rel="noreferrer">
-          <svg class="button-icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#github-icon"></use>
-          </svg>
-          GitHub
-        </a>
-      </li>
-      <li>
-        <a href="https://chat.vite.dev/" target="_blank" rel="noreferrer">
-          <svg class="button-icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#discord-icon"></use>
-          </svg>
-          Discord
-        </a>
-      </li>
-      <li>
-        <a href="https://x.com/vite_js" target="_blank" rel="noreferrer">
-          <svg class="button-icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#x-icon"></use>
-          </svg>
-          X.com
-        </a>
-      </li>
-      <li>
-        <a href="https://bsky.app/profile/vite.dev" target="_blank" rel="noreferrer">
-          <svg class="button-icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#bluesky-icon"></use>
-          </svg>
-          Bluesky
-        </a>
-      </li>
-    </ul>
-  </div>
-</section>
-
-<div class="ticks"></div>
-<section id="spacer"></section>
+<main>
+  {#if game.phase === 'setup'}
+    <SetupScreen onstart={start} />
+  {:else if game.phase === 'deal'}
+    <DealScreen
+      players={game.players}
+      ondone={() => dispatch({ type: 'next' })}
+    />
+  {:else if game.phase === 'clues'}
+    <CluesScreen
+      round={game.round}
+      players={game.players}
+      oncontinue={() => dispatch({ type: 'next' })}
+    />
+  {:else if game.phase === 'discussion'}
+    <DiscussionScreen
+      round={game.round}
+      onvote={() => dispatch({ type: 'next' })}
+    />
+  {:else if game.phase === 'revote' && game.currentVoter === null}
+    <TiebreakScreen
+      tiedIds={game.tiedIds}
+      onresolve={(playerId) => dispatch({ type: 'resolveTie', playerId })}
+    />
+  {:else if game.phase === 'vote' || game.phase === 'revote'}
+    <VoteScreen
+      round={game.round}
+      players={game.players}
+      currentVoter={game.currentVoter ?? -1}
+      tiedIds={game.tiedIds}
+      onvote={(targetId) => {
+        const voterId = game.currentVoter
+        if (voterId === null) return
+        dispatch({ type: 'vote', voterId, targetId })
+      }}
+    />
+  {:else if game.phase === 'reveal'}
+    <RevealScreen
+      game={game}
+      oncontinue={() => dispatch({ type: 'next' })}
+    />
+  {:else if game.phase === 'guess'}
+    <GuessScreen onguess={(guess) => dispatch({ type: 'guess', guess })} />
+  {:else if game.phase === 'ended'}
+    <EndedScreen game={game} onrestart={restart} />
+  {/if}
+</main>
