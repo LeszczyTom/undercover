@@ -109,3 +109,17 @@ CI must run lint + check + test + build before deploying.
 - Score persistence between games.
 - Branch protection / PR workflow.
 - Anything requiring a backend or online word lists.
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in GitHub Issues on `LeszczyTom/undercover`, managed via the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five canonical triage roles map 1:1 to GitHub labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
