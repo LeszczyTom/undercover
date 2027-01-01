@@ -3,8 +3,7 @@
 > PWA du jeu de déduction sociale et de mots **Undercover** — trouvez l'Undercover
 > avant qu'il ne vous trouve.
 
-🎮 [Jouer en ligne](https://leszczitom.github.io/undercover/) *(lien actif une fois
-le déploiement GitHub Pages en place)*
+🎮 [Jouer en ligne](https://undercover.pages.dev)
 
 ## Le jeu
 
@@ -48,8 +47,8 @@ pour éliminer le suspect le plus probable.
 - **PWA installable** : manifest + service worker, fonctionne hors-ligne une fois
   chargée — idéal car le jeu ne nécessite aucune connexion.
 - **Vite + Svelte 5 + TypeScript** (strict), testé avec Vitest.
-- **Aucun backend** : site 100 % statique, hébergé sur GitHub Pages et déployé
-  automatiquement par GitHub Actions.
+- **Aucun backend** : site 100 % statique, hébergé sur Cloudflare Pages et
+  déployé automatiquement par GitHub Actions.
 - Logique de jeu (distribution des rôles, votes, scores) isolée dans
   `src/lib/game/` et couverte par tests.
 

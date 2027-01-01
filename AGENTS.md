@@ -6,11 +6,11 @@ Guidance for AI agents working on this repository.
 
 Undercover is a French-language PWA of the social deduction word game *Undercover*
 (3–20 players, played by passing a single phone around). It is a fully static site
-hosted on GitHub Pages — no backend, no database, no network calls at runtime.
+hosted on Cloudflare Pages — no backend, no database, no network calls at runtime.
 Project management (issues, labels, board) happens on GitHub.
 
 - Repo: `LeszczyTom/undercover`, default branch `main`, direct pushes allowed (no branch protection)
-- Live site: https://leszczitom.github.io/undercover/
+- Live site: https://undercover.pages.dev
 - App language: **French**. This file: English. README: French.
 
 ## Stack
@@ -21,8 +21,8 @@ Project management (issues, labels, board) happens on GitHub.
 - Manual PWA: `public/manifest.webmanifest` + `public/sw.js`, registered from
   `src/main.ts` in production only. No PWA plugin — keep it that way unless
   requirements change.
-- Vite `base` is `/undercover/`. Never hardcode absolute asset paths; use
-  `import.meta.env.BASE_URL`.
+- Vite `base` is `/` — Cloudflare Pages serves the site at the domain root.
+  Never hardcode absolute asset paths; use `import.meta.env.BASE_URL`.
 
 ## Commands
 
@@ -90,11 +90,15 @@ CI must run lint + check + test + build before deploying.
 
 ## Deployment
 
-- GitHub Actions deploys `dist/` to GitHub Pages on push to `main` using the
-  official Pages artifact flow (`configure-pages` → `upload-pages-artifact` →
-  `deploy-pages`). Pages source is set to "GitHub Actions".
-- Workflow token permissions stay minimal: `contents: read`, `pages: write`,
-  `id-token: write`.
+- GitHub Actions deploys `dist/` to Cloudflare Pages on push to `main` via
+  `cloudflare/wrangler-action` (`pages deploy`, production branch `main`).
+- Required repository secrets: `CLOUDFLARE_API_TOKEN` (token with
+  *Account → Cloudflare Pages → Edit*) and `CLOUDFLARE_ACCOUNT_ID`.
+- Workflow token permissions stay minimal: `contents: read`.
+- The Pages project `undercover` must exist before the first deploy:
+  `npx wrangler pages project create undercover --production-branch main`.
+- Custom domain: attach it in the Cloudflare dashboard (Workers & Pages →
+  `undercover` → Custom domains) once the domain is decided.
 
 ## Project management
 
